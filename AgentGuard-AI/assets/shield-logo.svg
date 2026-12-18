@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="55%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#060b14" />
+    </linearGradient>
+  </defs>
+  <path d="M32 4L10 13v17c0 14.5 9.4 27.2 22 30 12.6-2.8 22-15.5 22-30V13L32 4z" fill="url(#innerGrad)" stroke="url(#shieldGrad)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 13l-14 5.8v10.8c0 9.6 5.9 18 14 20.4 8.1-2.4 14-10.8 14-20.4V18.8L32 13z" fill="#0b1528" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="32" cy="29" r="5" fill="#22d3ee" fill-opacity="0.2" stroke="#22d3ee" stroke-width="2"/>
+  <path d="M22 39c2.5-3.2 6-4.8 10-4.8s7.5 1.6 10 4.8" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M32 18v6M21 29h6M37 29h6" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

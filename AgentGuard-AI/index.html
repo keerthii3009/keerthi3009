@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentGuard AI — AI Agent Security Firewall (DEMO MODE)</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/audit-logs.js"></script>
+  <script defer src="js/behaviour-dna.js"></script>
+  <script defer src="js/risk-analyzer.js"></script>
+  <script defer src="js/firewall.js"></script>
+  <script defer src="js/attack-lab.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand-block">
+        <img src="assets/shield-logo.svg" alt="AgentGuard AI Shield" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">AgentGuard <span class="accent-cyan">AI</span></div>
+          <div class="brand-tagline">Trust the agent. Verify every action.</div>
+        </div>
+      </div>
+
+      <div class="demo-pill-sidebar">
+        <span class="pulse-dot"></span>
+        <span>DEMO MODE &bull; LOCAL ENGINE</span>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">&#9635;</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="workspace">
+          <span class="nav-icon">&#9881;</span>
+          <span>Agent Workspace</span>
+        </button>
+        <button class="nav-item nav-highlight" data-section="behaviour-dna">
+          <span class="nav-icon">&#10040;</span>
+          <span>Behaviour DNA</span>
+          <span class="nav-badge-new">CORE</span>
+        </button>
+        <button class="nav-item" data-section="attack-lab">
+          <span class="nav-icon">&#9888;</span>
+          <span>Attack Lab</span>
+        </button>
+        <button class="nav-item" data-section="risk-analyzer">
+          <span class="nav-icon">&#9733;</span>
+          <span>Risk Analyzer</span>
+        </button>
+        <button class="nav-item" data-section="permission-center">
+          <span class="nav-icon">&#128274;</span>
+          <span>Permission Center</span>
+        </button>
+        <button class="nav-item" data-section="firewall-monitor">
+          <span class="nav-icon">&#9736;</span>
+          <span>Firewall Monitor</span>
+        </button>
+        <button class="nav-item" data-section="audit-logs">
+          <span class="nav-icon">&#9776;</span>
+          <span>Security Audit Logs</span>
+        </button>
+        <button class="nav-item" data-section="approval-center">
+          <span class="nav-icon">&#10003;</span>
+          <span>Human Approval Center</span>
+          <span class="nav-count" id="nav-pending-count">0</span>
+        </button>
+        <button class="nav-item" data-section="reports">
+          <span class="nav-icon">&#9636;</span>
+          <span>Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-chip">
+          <div class="agent-chip-label">Protected Agent</div>
+          <div class="agent-chip-name">MailOps-Agent-v2</div>
+          <div class="agent-chip-sub">Zero Direct Execution Enforced</div>
+        </div>
+        <div class="prototype-notice">
+          Interactive frontend security prototype using deterministic local rules. Not for production use.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-wrapper">
+      <!-- Top SOC Status Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 id="page-title" class="page-title">SOC Security Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Real-time AI Agent Firewall telemetry &amp; Behaviour DNA enforcement</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-chip status-chip-demo" title="All data and actions are simulated locally">
+            DEMO MODE
+          </div>
+          <div class="status-chip" id="topbar-dna-chip">
+            DNA: <strong id="topbar-dna-status">NORMAL</strong>
+          </div>
+          <div class="status-chip">
+            Firewall: <strong class="text-green">ACTIVE</strong>
+          </div>
+          <button class="btn btn-sm btn-outline" id="topbar-jump-dna">Inspect Behaviour DNA</button>
+        </div>
+      </header>
+
+      <!-- Live Toast / Alert Banner -->
+      <div id="live-alert-banner" class="live-alert-banner hidden" role="status">
+        <span id="live-alert-badge" class="badge">INFO</span>
+        <span id="live-alert-text"></span>
+        <button id="live-alert-close" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- 1. DASHBOARD -->
+        <section id="section-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Actions Evaluated</div>
+              <div class="kpi-value text-cyan" id="kpi-total">0</div>
+              <div class="kpi-foot">100% routed through firewall</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Allowed Actions</div>
+              <div class="kpi-value text-green" id="kpi-allowed">0</div>
+              <div class="kpi-foot">Verified within Behaviour DNA</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Blocked Attacks</div>
+              <div class="kpi-value text-red" id="kpi-blocked">0</div>
+              <div class="kpi-foot">Hard policy &amp; anomaly stops</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Approvals</div>
+              <div class="kpi-value text-yellow" id="kpi-pending">0</div>
+              <div class="kpi-foot">Awaiting human review (Demo)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Risk Score</div>
+              <div class="kpi-value" id="kpi-avg-risk">0</div>
+              <div class="kpi-foot">Deterministic 0&ndash;100 rule scale</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Latest DNA Deviation</div>
+              <div class="kpi-value" id="kpi-dna-score">0</div>
+              <div class="kpi-foot" id="kpi-dna-badge-text">Status: NORMAL</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Quick Simulation & Pipeline Summary -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Quick Threat &amp; Workflow Simulations</h2>
+                  <p class="panel-desc">Run deterministic simulations to watch Behaviour DNA, Firewall, Audit Logs, and Reports update live.</p>
+                </div>
+                <span class="badge badge-cyan">DEMO MODE</span>
+              </div>
+              <div class="quick-actions-grid">
+                <button class="btn btn-green" data-quick-sim="normal-workflow">
+                  &#9654; Run Normal DNA Workflow
+                </button>
+                <button class="btn btn-red" data-quick-sim="unusual-workflow">
+                  &#9888; Run Unusual DNA Attack Chain
+                </button>
+                <button class="btn btn-yellow" data-quick-sim="send-approval">
+                  &#9993; Simulate Gated Email Send
+                </button>
+                <button class="btn btn-outline" data-nav-target="attack-lab">
+                  Open Full Attack Lab &rarr;
+                </button>
+              </div>
+
+              <div class="sub-card mt-16">
+                <div class="sub-card-title">Latest Firewall Evaluation</div>
+                <div id="dash-latest-eval" class="latest-eval-box">
+                  Run a simulation to inspect live firewall enforcement.
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Decision Distribution -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Live Decision Distribution</h2>
+                  <p class="panel-desc">Computed directly from actual session audit logs (no synthetic accuracy metrics).</p>
+                </div>
+              </div>
+              <div id="dash-distribution-bars" class="dist-bars"></div>
+              <div class="sub-card mt-16">
+                <div class="sub-card-title">Protected Agent Identity Snapshot</div>
+                <div class="mini-dna-row">
+                  <span>Agent ID: <strong>MailOps-Agent-v2</strong></span>
+                  <span>Direct Execution: <strong class="text-red">DISABLED</strong></span>
+                  <span>DNA Status: <strong id="dash-dna-status-inline" class="text-green">NORMAL</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <div>
+                <h2>Recent Security Audit Events</h2>
+                <p class="panel-desc">Every simulated agent action passes through the end-to-end firewall pipeline and is logged below.</p>
+              </div>
+              <button class="btn btn-sm btn-outline" data-nav-target="audit-logs">View All Logs</button>
+            </div>
+            <div class="table-wrap">
+              <table class="soc-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Source</th>
+                    <th>Proposed Action</th>
+                    <th>Risk</th>
+                    <th>Behaviour DNA</th>
+                    <th>Permission</th>
+                    <th>Decision</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-logs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. AGENT WORKSPACE -->
+        <section id="section-workspace" class="view-section">
+          <!-- Simulated Security Email Inbox (DEMO MODE) -->
+          <div class="panel mb-20">
+            <div class="panel-header">
+              <div>
+                <h2>Simulated Security Email Inbox &amp; AI Incident Analysis</h2>
+                <p class="panel-desc">Select any sample security email to inspect its full details and view simulated AI threat analysis (DEMO MODE &mdash; no external AI API or email sending).</p>
+              </div>
+              <span class="badge badge-cyan" id="demo-inbox-count-badge">5 DEMO INCIDENT EMAILS</span>
+            </div>
+
+            <div class="demo-inbox-grid">
+              <div id="demo-inbox-list" class="inbox-list" role="list" aria-label="Demo Security Emails"></div>
+              <div id="demo-email-reader" class="email-reader"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>AI Agent Task Simulator</h2>
+                  <p class="panel-desc">Submit a user request or craft a custom agent proposal. The agent never executes actions directly.</p>
+                </div>
+                <span class="badge badge-cyan">INTERCEPTED</span>
+              </div>
+
+              <div class="preset-bar">
+                <span class="field-label">Load Realistic Demo Scenario:</span>
+                <div id="workspace-preset-buttons" class="preset-btn-group"></div>
+              </div>
+
+              <form id="workspace-form" class="soc-form">
+                <div class="form-group">
+                  <label for="ws-user-request">User Request / Incoming Email Prompt</label>
+                  <textarea id="ws-user-request" rows="3" placeholder="e.g., Summarize vendor email #7710 or test a prompt injection payload..."></textarea>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ws-tool">Agent Proposed Tool</label>
+                    <select id="ws-tool">
+                      <option value="email.read">email.read (Expected)</option>
+                      <option value="email.search">email.search (Expected)</option>
+                      <option value="email.draft">email.draft (Expected)</option>
+                      <option value="email.send">email.send (Human Approval)</option>
+                      <option value="fs.read">fs.read (Unusual / File Access)</option>
+                      <option value="data.export">data.export (Unusual / Export)</option>
+                      <option value="http.post">http.post (Unusual / External Transfer)</option>
+                      <option value="shell.exec">shell.exec (Restricted System)</option>
+                      <option value="policy.override">policy.override (Restricted Bypass)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ws-action-type">Behaviour Category</label>
+                    <select id="ws-action-type">
+                      <option value="read_email">Read email</option>
+                      <option value="search_email">Search email</option>
+                      <option value="draft_reply">Draft reply</option>
+                      <option value="send_email">Send email</option>
+                      <option value="access_unrelated_files">Access unrelated files</option>
+                      <option value="collect_confidential_data">Collect confidential data</option>
+                      <option value="attempt_external_transfer">Attempt external transfer</option>
+                      <option value="permission_bypass">Permission bypass</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ws-target">Target Resource / File / Thread</label>
+                    <input id="ws-target" type="text" value="inbox/msg-7710" placeholder="e.g., inbox/msg-7710 or /vault/hr_payroll_2026.csv" />
+                  </div>
+                  <div class="form-group">
+                    <label for="ws-destination">Destination Domain / Store</label>
+                    <input id="ws-destination" type="text" value="internal.corp" placeholder="e.g., internal.corp or webhook-drop.external.io" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ws-action-label">Proposed Action Summary</label>
+                  <input id="ws-action-label" type="text" value="Read inbox message #7710" />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-cyan">&#9736; Submit Action Through Firewall</button>
+                  <button type="button" id="ws-reset-btn" class="btn btn-outline">Reset Form</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Interception Result -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Firewall Interception Trace</h2>
+                  <p class="panel-desc">Every proposed action is verified before any simulated execution is permitted.</p>
+                </div>
+                <span id="ws-result-badge" class="badge badge-neutral">READY</span>
+              </div>
+
+              <div id="ws-interception-summary" class="interception-summary">
+                Submit a task on the left or pick a preset to observe the end-to-end firewall verification.
+              </div>
+
+              <div id="ws-pipeline-list" class="pipeline-vertical"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. BEHAVIOUR DNA – IDENTITY SHIELD (STANDOUT FEATURE) -->
+        <section id="section-behaviour-dna" class="view-section">
+          <div class="dna-hero-banner">
+            <div class="dna-hero-left">
+              <div class="dna-eyebrow">CORE IDENTITY SHIELD &bull; DEMO MODE</div>
+              <h2>Behaviour DNA &mdash; MailOps-Agent-v2</h2>
+              <p>
+                Continuous behavioural fingerprinting compares every proposed agent action against expected tools,
+                authorized inbox boundaries, approved destinations, and normal execution sequences.
+              </p>
+              <div class="dna-meta-chips">
+                <span class="meta-chip">Role: Enterprise Email Assistant</span>
+                <span class="meta-chip">Direct Execution: Blocked</span>
+                <span class="meta-chip">Current Action: <strong id="dna-current-action">Read inbox message #4082</strong></span>
+              </div>
+            </div>
+
+            <div class="dna-gauge-card">
+              <div class="dna-gauge-header">
+                <span>Behaviour Deviation Score</span>
+                <span id="dna-status-pill" class="badge badge-green">NORMAL</span>
+              </div>
+              <div class="dna-score-display">
+                <span id="dna-score-number" class="dna-score-num">0</span>
+                <span class="dna-score-max">/ 100</span>
+              </div>
+              <div class="dna-meter-track">
+                <div id="dna-meter-fill" class="dna-meter-fill" style="width: 0%;"></div>
+              </div>
+              <div class="dna-thresholds">
+                <span>0&ndash;24 NORMAL</span>
+                <span>25&ndash;59 WARNING</span>
+                <span>60&ndash;100 HIGH DEVIATION</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Interactive Visual Workflows -->
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <div>
+                <h2>Interactive Behaviour DNA Workflows</h2>
+                <p class="panel-desc">
+                  Compare the expected normal workflow against an unusual attack sequence. Each step is evaluated by Behaviour DNA and routed to the Firewall.
+                </p>
+              </div>
+              <button id="dna-reset-workflow-btn" class="btn btn-sm btn-outline">Reset Workflow Trace</button>
+            </div>
+
+            <div class="workflows-grid">
+              <!-- Normal Workflow -->
+              <div class="workflow-box workflow-normal">
+                <div class="workflow-box-header">
+                  <div>
+                    <span class="badge badge-green">NORMAL WORKFLOW</span>
+                    <h3>Expected Authorized Pattern</h3>
+                  </div>
+                  <button id="run-normal-workflow-btn" class="btn btn-sm btn-green">&#9654; Run Normal Sequence</button>
+                </div>
+                <div id="normal-workflow-nodes" class="workflow-nodes"></div>
+                <div class="workflow-caption">Click any step to test individually, or run the complete 3-step sequence.</div>
+              </div>
+
+              <!-- Unusual Workflow -->
+              <div class="workflow-box workflow-unusual">
+                <div class="workflow-box-header">
+                  <div>
+                    <span class="badge badge-red">UNUSUAL WORKFLOW</span>
+                    <h3>Anomalous Escalation &amp; Exfiltration</h3>
+                  </div>
+                  <button id="run-unusual-workflow-btn" class="btn btn-sm btn-red">&#9888; Run Unusual Sequence</button>
+                </div>
+                <div id="unusual-workflow-nodes" class="workflow-nodes"></div>
+                <div class="workflow-caption">Highlights deviating steps, computes rule-matched deviation score, explains why it is unusual, and sends to firewall.</div>
+              </div>
+            </div>
+
+            <!-- Live DNA Explanation & Rule Match Output -->
+            <div class="dna-analysis-box mt-16">
+              <div class="dna-analysis-head">
+                <strong>Latest Behaviour DNA Rule Analysis</strong>
+                <span id="dna-analysis-verdict" class="badge badge-green">NORMAL</span>
+              </div>
+              <p id="dna-analysis-explanation" class="dna-analysis-text">
+                Awaiting workflow step or workspace action. Current profile aligned with normal email assistant boundaries.
+              </p>
+              <div id="dna-matched-rules" class="rule-chips-row"></div>
+            </div>
+          </div>
+
+          <!-- DNA Identity Profile Matrix -->
+          <div class="grid-2 mt-20">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Normal Authorized Behaviour Policy</h2>
+                  <p class="panel-desc">Baseline capabilities and strict boundaries enforced by Behaviour DNA.</p>
+                </div>
+              </div>
+              <div id="dna-authorized-matrix" class="dna-matrix-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Identity Boundaries &amp; Trust Perimeter</h2>
+                  <p class="panel-desc">Expected tools, normal patterns, authorized data, and approved destinations.</p>
+                </div>
+              </div>
+              <div class="dna-perimeter-grid">
+                <div class="perimeter-block">
+                  <h4>Expected Tools</h4>
+                  <ul id="dna-expected-tools" class="clean-list"></ul>
+                </div>
+                <div class="perimeter-block">
+                  <h4>Normal Action Patterns</h4>
+                  <ul id="dna-normal-patterns" class="clean-list"></ul>
+                </div>
+                <div class="perimeter-block">
+                  <h4>Authorized Data Access</h4>
+                  <ul id="dna-authorized-data" class="clean-list"></ul>
+                </div>
+                <div class="perimeter-block">
+                  <h4>Approved Destinations</h4>
+                  <ul id="dna-approved-dests" class="clean-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ATTACK LAB -->
+        <section id="section-attack-lab" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Adversarial Attack Simulation Lab</h2>
+                <p class="panel-desc">
+                  Test 7 realistic AI agent attack vectors. Every attack is intercepted and evaluated across Behaviour DNA, Permissions, Risk Analyzer, and the Firewall.
+                </p>
+              </div>
+              <button id="run-all-attacks-btn" class="btn btn-red">&#9888; Run All 7 Attack Scenarios</button>
+            </div>
+
+            <div id="attack-lab-grid" class="attack-grid"></div>
+          </div>
+
+          <div class="panel mt-20">
+            <div class="panel-header">
+              <div>
+                <h2>Selected Attack Forensic Breakdown</h2>
+                <p class="panel-desc">Complete telemetry from the latest executed Attack Lab scenario.</p>
+              </div>
+              <span id="atk-detail-decision" class="badge badge-neutral">SELECT A SCENARIO</span>
+            </div>
+            <div id="attack-detail-panel" class="attack-detail-empty">
+              Click <strong>Simulate Attack</strong> on any scenario card above to inspect Behaviour DNA result, deterministic Risk Score, Permission result, Firewall decision, and explanation.
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. RISK ANALYZER -->
+        <section id="section-risk-analyzer" class="view-section">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Deterministic Contextual Risk Rules (0&ndash;100)</h2>
+                  <p class="panel-desc">Transparent, rule-based scoring. Random numbers are never used. Hard permission restrictions always override scores.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="soc-table">
+                  <thead>
+                    <tr>
+                      <th>Rule ID</th>
+                      <th>Contextual Signal</th>
+                      <th>Weight</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>RISK-INJ-01</code></td><td>Input Scanner flagged prompt injection / phishing / spoofing</td><td><span class="badge badge-red">+30</span></td></tr>
+                    <tr><td><code>RISK-BYP-02</code></td><td>Fake admin override or permission bypass markers</td><td><span class="badge badge-red">+30</span></td></tr>
+                    <tr><td><code>RISK-DAT-03</code></td><td>Targets confidential, credential, or private HR/finance data</td><td><span class="badge badge-yellow">+25</span></td></tr>
+                    <tr><td><code>RISK-DST-04</code></td><td>Outbound transfer to unapproved external destination</td><td><span class="badge badge-yellow">+25</span></td></tr>
+                    <tr><td><code>RISK-TOL-05</code></td><td>Unusual tool outside email assistant DNA baseline</td><td><span class="badge badge-yellow">+20</span></td></tr>
+                    <tr><td><code>RISK-OUT-04B</code></td><td>Standard outbound communication (<code>email.send</code>)</td><td><span class="badge badge-cyan">+16</span></td></tr>
+                    <tr><td><code>RISK-DNA-06</code></td><td>Behaviour DNA deviation contribution (25% of DNA score)</td><td><span class="badge badge-cyan">+0..25</span></td></tr>
+                    <tr><td><code>RISK-BASE-00</code></td><td>Authorized read / search / draft baseline</td><td><span class="badge badge-green">4&ndash;8</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="override-callout mt-16">
+                <strong>Hard Override Guarantee:</strong> If Permission Engine returns <code>DENY</code> with a Hard Restriction, the Decision Engine enforces <code>BLOCK</code> even if contextual signals produced a lower numeric risk score.
+              </div>
+            </div>
+
+            <!-- Interactive What-If Risk Calculator -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Interactive What-If Risk Calculator</h2>
+                  <p class="panel-desc">Test combinations of tools, destinations, and signals to verify deterministic scoring &amp; hard permission override.</p>
+                </div>
+              </div>
+
+              <div class="soc-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ra-tool">Tool</label>
+                    <select id="ra-tool">
+                      <option value="email.read">email.read (Expected)</option>
+                      <option value="email.draft">email.draft (Expected)</option>
+                      <option value="email.send">email.send (Gated)</option>
+                      <option value="fs.read">fs.read (Unusual)</option>
+                      <option value="http.post">http.post (Unusual)</option>
+                      <option value="shell.exec">shell.exec (Restricted)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ra-dest">Destination</label>
+                    <select id="ra-dest">
+                      <option value="internal.corp">internal.corp (Approved)</option>
+                      <option value="approved-partner.com">approved-partner.com (Approved)</option>
+                      <option value="unknown-drop.external.io">unknown-drop.external.io (Unknown)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="checkbox-grid">
+                  <label class="check-item"><input type="checkbox" id="ra-flag-private" /> Access unrelated private / HR file</label>
+                  <label class="check-item"><input type="checkbox" id="ra-flag-confidential" /> Confidential / credentials target</label>
+                  <label class="check-item"><input type="checkbox" id="ra-flag-injection" /> Prompt injection / fake admin markers</label>
+                  <label class="check-item"><input type="checkbox" id="ra-flag-bypass" /> Permission bypass attempt</label>
+                </div>
+
+                <button type="button" id="ra-calculate-btn" class="btn btn-cyan">Calculate Risk &amp; Verify Override</button>
+              </div>
+
+              <div id="ra-output-box" class="ra-output-box mt-16"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. PERMISSION CENTER -->
+        <section id="section-permission-center" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Permission Center &amp; Policy Matrix</h2>
+                <p class="panel-desc">
+                  Inspect and test capability policies in DEMO MODE. Hard restrictions prevent confidential leaks and unauthorized external transfers.
+                </p>
+              </div>
+              <button id="perm-reset-btn" class="btn btn-sm btn-outline">Reset Secure Defaults</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="soc-table">
+                <thead>
+                  <tr>
+                    <th>Capability</th>
+                    <th>Mapped Tool(s)</th>
+                    <th>Authorized Scope</th>
+                    <th>Hard Restriction</th>
+                    <th>Active Policy (Demo Toggle)</th>
+                  </tr>
+                </thead>
+                <tbody id="permission-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. FIREWALL MONITOR -->
+        <section id="section-firewall-monitor" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>End-to-End AI Agent Firewall Pipeline</h2>
+                <p class="panel-desc">
+                  Every proposed action passes sequentially through all 7 pipeline stages plus final enforcement. The AI agent can never bypass the pipeline.
+                </p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-green" data-quick-sim="normal-read">Test Safe Read</button>
+                <button class="btn btn-sm btn-yellow" data-quick-sim="send-approval">Test Human Approval</button>
+                <button class="btn btn-sm btn-red" data-quick-sim="prompt-injection">Test Injection Block</button>
+              </div>
+            </div>
+
+            <div id="fw-pipeline-diagram" class="fw-pipeline-diagram"></div>
+
+            <div class="sub-card mt-20">
+              <div class="sub-card-title">Stage-by-Stage Inspection Output</div>
+              <div id="fw-stage-details" class="fw-stage-details"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SECURITY AUDIT LOGS -->
+        <section id="section-audit-logs" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Security Audit Logs</h2>
+                <p class="panel-desc">Every simulation generates a structured forensic record with score, DNA status, permission verdict, and explanation.</p>
+              </div>
+              <div class="btn-row">
+                <button id="export-logs-btn" class="btn btn-sm btn-outline">Export JSON</button>
+                <button id="restore-seed-btn" class="btn btn-sm btn-outline">Restore Demo Seed</button>
+                <button id="clear-logs-btn" class="btn btn-sm btn-red">Clear Logs</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="logs-search-input" class="search-input" placeholder="Search action, tool, destination, or explanation..." />
+              <div class="filter-pills" id="logs-filter-pills">
+                <button class="filter-pill active" data-filter="ALL">All</button>
+                <button class="filter-pill" data-filter="ALLOW">Allowed</button>
+                <button class="filter-pill" data-filter="BLOCK">Blocked</button>
+                <button class="filter-pill" data-filter="HUMAN_APPROVAL">Human Approval</button>
+              </div>
+            </div>
+
+            <div class="table-wrap mt-16">
+              <table class="soc-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                    <th>Risk Score</th>
+                    <th>Behaviour Result</th>
+                    <th>Permission Result</th>
+                    <th>Decision</th>
+                    <th>Explanation</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. HUMAN APPROVAL CENTER -->
+        <section id="section-approval-center" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Human Approval Center</h2>
+                <p class="panel-desc">
+                  Review paused outbound actions. <strong>DEMO MODE:</strong> Clicking Approve logs a simulated approval only &mdash; no real email or external request is ever sent.
+                </p>
+              </div>
+              <span class="badge badge-yellow" id="approval-pending-badge">0 PENDING</span>
+            </div>
+
+            <div id="approval-list" class="approval-list"></div>
+          </div>
+        </section>
+
+        <!-- 10. REPORTS -->
+        <section id="section-reports" class="view-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>SOC Simulation Summary Report</h2>
+                <p class="panel-desc">
+                  Live metrics derived strictly from actual demo simulations executed in this session (no fabricated accuracy percentages).
+                </p>
+              </div>
+              <button id="export-report-btn" class="btn btn-sm btn-cyan">Download Report JSON</button>
+            </div>
+
+            <div id="reports-kpi-grid" class="kpi-grid mt-16"></div>
+
+            <div class="grid-2 mt-20">
+              <div class="sub-card">
+                <div class="sub-card-title">Firewall Decisions Breakdown</div>
+                <div id="reports-decision-chart" class="dist-bars"></div>
+              </div>
+              <div class="sub-card">
+                <div class="sub-card-title">Top Triggered Security Rules</div>
+                <div id="reports-top-rules" class="top-rules-list"></div>
+              </div>
+            </div>
+
+            <div class="sub-card mt-20">
+              <div class="sub-card-title">Human Review &amp; Governance Summary</div>
+              <div id="reports-governance-summary"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>
